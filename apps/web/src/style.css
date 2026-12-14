@@ -1,0 +1,7 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Inter, system-ui, Arial, sans-serif; color: #172033; background: #f4f7fb; }
+.container { max-width: 820px; margin: 12vh auto; padding: 40px; }
+.eyebrow { color: #3659c9; font-weight: 700; letter-spacing: .14em; }
+h1 { font-size: clamp(2.2rem, 6vw, 4rem); margin: 12px 0; }
+.intro { color: #596579; font-size: 1.1rem; }
+.status { margin-top: 36px; padding: 24px; background: white; border: 1px solid #dce3ef; border-radius: 16px; }

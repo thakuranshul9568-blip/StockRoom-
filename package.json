@@ -1,0 +1,16 @@
+{
+  "name": "stockroom",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev --workspace @stockroom/web",
+    "dev:api": "npm run dev --workspace @stockroom/api",
+    "build": "npm run build --workspace @stockroom/web && npm run build --workspace @stockroom/api"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
+  }
+}
