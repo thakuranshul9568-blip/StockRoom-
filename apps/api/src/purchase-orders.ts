@@ -19,12 +19,18 @@ function isPositiveInteger(value: unknown): value is number {
   return Number.isSafeInteger(value) && (value as number) > 0;
 }
 
-function orderResponse(order: PurchaseOrder) {
+  function orderResponse(order: PurchaseOrder) {
   return {
     ...order,
     remainingQuantity: order.orderedQuantity - order.receivedQuantity,
+    status: order.receivedQuantity === order.orderedQuantity
+      ? 'Completed'
+      : 'Pending',
   };
 }
+  
+  
+
 
 export function createPurchaseOrderRouter(store: PurchaseOrderStore) {
   const router = express.Router();

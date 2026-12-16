@@ -98,3 +98,44 @@ test('receipt that exceeds the ordered quantity is rejected without changing the
   const getResponse = await fetch(`${baseUrl}/purchase-orders/${order.id}`);
   assert.equal((await getResponse.json()).remainingQuantity, 2);
 });
+test('purchase order status changes from Pending to Completed', async () => {
+  const createResponse = await fetch(`${baseUrl}/purchase-orders`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      description: 'Mobile Phones',
+      orderedQuantity: 5,
+    }),
+  });
+
+  assert.equal(createResponse.status, 201);
+  const order = await createResponse.json();
+  assert.equal(order.status, 'Pending');
+
+  const partialResponse = await fetch(
+    `${baseUrl}/purchase-orders/${order.id}/receipts`,
+    {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ quantity: 3 }),
+    },
+  );
+
+  assert.equal(partialResponse.status, 201);
+  const partial = await partialResponse.json();
+  assert.equal(partial.status, 'Pending');
+
+  const finalResponse = await fetch(
+    `${baseUrl}/purchase-orders/${order.id}/receipts`,
+    {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ quantity: 2 }),
+    },
+  );
+
+  assert.equal(finalResponse.status, 201);
+  const completed = await finalResponse.json();
+  assert.equal(completed.status, 'Completed');
+  assert.equal(completed.remainingQuantity, 0);
+});
