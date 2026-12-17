@@ -25,7 +25,9 @@ export class PrismaPurchaseOrderStore implements PurchaseOrderStore {
         where: { id },
       });
 
-      if (!order || quantity > order.orderedQuantity - order.receivedQuantity) {
+      if (!order || quantity <= 0 || quantity >
+         order.orderedQuantity -
+          order.receivedQuantity) {
         return null;
       }
 

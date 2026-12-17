@@ -199,3 +199,46 @@ test('receive rolls back when failure occurs after update', async () => {
     }
   }
 });
+
+
+test('rejects zero and negative receipt quantities', async () => {
+  const databaseUrl = process.env.TEST_DATABASE_URL;
+
+  assert.ok(databaseUrl, 'TEST_DATABASE_URL is required');
+  assert.notEqual(databaseUrl, process.env.DATABASE_URL);
+  assert.equal(new URL(databaseUrl).pathname, '/stockroom_test');
+
+  const prisma = new PrismaClient({
+    datasources: {
+      db: { url: databaseUrl },
+    },
+  });
+
+  const store = new PrismaPurchaseOrderStore(prisma);
+
+  let orderId: string | undefined;
+
+  try {
+    const order = await store.create('Invalid Quantity Test', 10);
+    orderId = order.id;
+
+    assert.equal(await store.receive(order.id, 0), null);
+    assert.equal(await store.receive(order.id, -5), null);
+
+    const finalOrder = await store.find(order.id);
+
+    assert.ok(finalOrder);
+    assert.equal(finalOrder.receivedQuantity, 0);
+    assert.equal(finalOrder.orderedQuantity, 10);
+  } finally {
+    try {
+      if (orderId) {
+        await prisma.purchaseOrder.deleteMany({
+          where: { id: orderId },
+        });
+      }
+    } finally {
+      await prisma.$disconnect();
+    }
+  }
+});
